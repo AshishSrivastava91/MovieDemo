@@ -17,6 +17,9 @@ import com.ashish.domain.utils.Result
 
 class NetworkBoundResource @Inject constructor(private val dispatcherProvider: DispatcherProvider) {
 
+
+
+
     suspend fun <ResultType> downloadData(api: suspend () -> Response<ResultType>): Flow<Result<ResultType>> {
         return withContext(dispatcherProvider.io) {
             flow {

@@ -52,20 +52,6 @@ object MovieModule {
     }
 
     @Provides
-    @Singleton
-    fun provideLBGService(
-        gsonConverterFactory: GsonConverterFactory,
-        okHttpClient: OkHttpClient
-    ): MovieService {
-        return Retrofit.Builder()
-            .baseUrl(BaseURL.URL)
-            .addConverterFactory(gsonConverterFactory)
-            .client(okHttpClient)
-            .build()
-            .create(MovieService::class.java)
-    }
-
-    @Provides
     fun provideGsonConverterFactory(): GsonConverterFactory {
         val gson = GsonBuilder().enableComplexMapKeySerialization()
             .serializeNulls()
@@ -73,6 +59,25 @@ object MovieModule {
             .setStrictness(Strictness.LENIENT)
             .create()
         return GsonConverterFactory.create(gson)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(
+        gsonConverterFactory: GsonConverterFactory,
+        okHttpClient: OkHttpClient
+    ): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BaseURL.URL)
+            .addConverterFactory(gsonConverterFactory)
+            .client(okHttpClient)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideMovieService(retrofit: Retrofit): MovieService {
+        return retrofit.create(MovieService::class.java)
     }
 
     @Provides
