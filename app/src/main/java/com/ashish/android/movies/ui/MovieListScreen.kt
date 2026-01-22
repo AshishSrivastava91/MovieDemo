@@ -24,10 +24,14 @@ import com.ashish.domain.utils.Resource
 import com.ashish.domain.utils.toast
 
 @Composable
-fun ShowMovieList(){
+fun ListScreen( onMovieClick: (Int) -> Unit) {
     val moviesViewModel: MovieViewModel = hiltViewModel()
     val moviesListState by moviesViewModel.movies.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        moviesViewModel.getMovies()
+    }
 
     when(moviesListState){
         is Resource.Loading<*> -> FullScreenLoading()
@@ -63,7 +67,8 @@ fun MovieContent(movieData: MovieDataModel?) {
         )
 
         LazyColumn {
-            items(movieData.results.orEmpty()) { show ->
+            items(movieData.results.orEmpty()) {
+                show ->
                 ShowItem(show)
             }
         }

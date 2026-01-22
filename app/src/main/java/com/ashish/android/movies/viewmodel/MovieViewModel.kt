@@ -25,7 +25,9 @@ class MovieViewModel @Inject constructor(
     private val _movies = MutableStateFlow<Resource<MovieDataModel>>(Resource.Loading())
     val movies: StateFlow<Resource<MovieDataModel>> get() = _movies.asStateFlow()
 
-    init {
+    fun getMovies() {
+        if(_movies.value is Resource.Success) return
+        _movies.value = Resource.Loading()
         viewModelScope.launch(dispatcherProvider.main) {
             movieUseCase.invoke().flowOn(dispatcherProvider.io)
                 .catch { _movies.value = Resource.Error(it.message.toString()) }
@@ -40,4 +42,3 @@ class MovieViewModel @Inject constructor(
         }
     }
 }
-
