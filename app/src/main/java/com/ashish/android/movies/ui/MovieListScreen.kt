@@ -28,7 +28,7 @@ import com.ashish.domain.utils.Resource
 import com.ashish.domain.utils.toast
 
 @Composable
-fun ListScreen( onMovieClick: (Int) -> Unit) {
+fun ListScreen(onMovieClick: (Int) -> Unit) {
     val moviesViewModel: MovieViewModel = hiltViewModel()
     val moviesListState by moviesViewModel.movies.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -37,13 +37,16 @@ fun ListScreen( onMovieClick: (Int) -> Unit) {
         moviesViewModel.getMovies()
     }
 
-    when(moviesListState){
+    when (moviesListState) {
         is Resource.Loading<*> -> FullScreenLoading()
-        is Resource.Success<*> ->{
-            val movieData  = (moviesListState as Resource.Success<MovieDataModel>).data
-            MovieContent(movieData,onMovieClick)
+        is Resource.Success<*> -> {
+            val movieData = (moviesListState as Resource.Success<MovieDataModel>).data
+            MovieContent(
+                movieData, onMovieClick,
+                onUpdateClick = { movieId -> moviesViewModel.updateMovieName(movieId) })
         }
-        is Resource.Error<*> ->{
+
+        is Resource.Error<*> -> {
             LaunchedEffect(Unit) {
                 context.toast(moviesListState.message.toString())
             }
@@ -52,7 +55,11 @@ fun ListScreen( onMovieClick: (Int) -> Unit) {
 }
 
 @Composable
-fun MovieContent(movieData: MovieDataModel?, onMovieClick: (Int) -> Unit) {
+fun MovieContent(
+    movieData: MovieDataModel?,
+    onMovieClick: (Int) -> Unit,
+    onUpdateClick: (Int) -> Unit
+) {
     if (movieData == null) {
         Text("No data available")
         return
@@ -71,9 +78,8 @@ fun MovieContent(movieData: MovieDataModel?, onMovieClick: (Int) -> Unit) {
         )
 
         LazyColumn {
-            items(movieData.results.orEmpty()) {
-                show ->
-                ShowItem(show, onMovieClick)
+            items(movieData.results.orEmpty(), key = { it.id }) { show ->
+                ShowItem(show, onMovieClick, onUpdateClick)
             }
         }
     }
@@ -81,17 +87,18 @@ fun MovieContent(movieData: MovieDataModel?, onMovieClick: (Int) -> Unit) {
 
 
 @Composable
-fun ShowItem(show: Show, onMovieClick: (Int) -> Unit) {
+fun ShowItem(show: Show, onMovieClick: (Int) -> Unit, onUpdateClick: (Int) -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(10.dp)
-            .background(Color(0xFFEEEEEE))
             .clickable(
                 interactionSource = interactionSource,
                 indication = rememberRipple(),
-                onClick = { onMovieClick(show.id) }
+                onClick = { onMovieClick(show.id) })
+            .fillMaxWidth()
+            .padding(10.dp)
+            .background(
+                Color(0xFFEEEEEE)
             )
     ) {
         Text(
@@ -99,6 +106,10 @@ fun ShowItem(show: Show, onMovieClick: (Int) -> Unit) {
             fontWeight = FontWeight.Bold
         )
         Text(
+            modifier = Modifier.clickable(
+                interactionSource = interactionSource,
+                indication = rememberRipple(),
+                onClick = { onUpdateClick(show.id) }),
             text = show.overview,
             color = Color.DarkGray
         )

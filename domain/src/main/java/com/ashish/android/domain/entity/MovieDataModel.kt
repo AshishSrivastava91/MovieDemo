@@ -20,5 +20,6 @@ data class Show(
     val first_air_date: String,
     val name: String,
     val vote_average: Double,
-    val vote_count: Int
+    val vote_count: Int,
+    val isUpdating: Boolean = false
 )
