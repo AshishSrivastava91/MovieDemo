@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.ashish.android.movies.ui.ListScreen
+import com.ashish.android.movies.ui.route.MovieNavHost
 import com.ashish.android.movies.ui.theme.MoviesTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -18,7 +19,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MoviesTheme {
-                ListScreen()
+                MovieNavHost()
             }
         }
     }

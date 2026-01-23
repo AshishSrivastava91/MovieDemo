@@ -1,15 +1,19 @@
 package com.ashish.android.movies.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +41,7 @@ fun ListScreen( onMovieClick: (Int) -> Unit) {
         is Resource.Loading<*> -> FullScreenLoading()
         is Resource.Success<*> ->{
             val movieData  = (moviesListState as Resource.Success<MovieDataModel>).data
-            MovieContent(movieData)
+            MovieContent(movieData,onMovieClick)
         }
         is Resource.Error<*> ->{
             LaunchedEffect(Unit) {
@@ -48,7 +52,7 @@ fun ListScreen( onMovieClick: (Int) -> Unit) {
 }
 
 @Composable
-fun MovieContent(movieData: MovieDataModel?) {
+fun MovieContent(movieData: MovieDataModel?, onMovieClick: (Int) -> Unit) {
     if (movieData == null) {
         Text("No data available")
         return
@@ -69,7 +73,7 @@ fun MovieContent(movieData: MovieDataModel?) {
         LazyColumn {
             items(movieData.results.orEmpty()) {
                 show ->
-                ShowItem(show)
+                ShowItem(show, onMovieClick)
             }
         }
     }
@@ -77,12 +81,18 @@ fun MovieContent(movieData: MovieDataModel?) {
 
 
 @Composable
-fun ShowItem(show: Show) {
+fun ShowItem(show: Show, onMovieClick: (Int) -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(10.dp)
             .background(Color(0xFFEEEEEE))
+            .clickable(
+                interactionSource = interactionSource,
+                indication = rememberRipple(),
+                onClick = { onMovieClick(show.id) }
+            )
     ) {
         Text(
             text = show.original_name,
