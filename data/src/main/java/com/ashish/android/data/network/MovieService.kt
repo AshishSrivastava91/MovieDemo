@@ -9,5 +9,5 @@ interface MovieService {
 
     @GET("tv/on_the_air")
     suspend fun getMovieService(@Query("language") language: String = "en-US",
-                                @Query("page") page: Int = 1): Response<MovieDataModel>
+                                @Query("page") page: Int): Response<MovieDataModel>
 }

@@ -12,7 +12,7 @@ class MovieRepositoryImpl @Inject constructor(
     private val movieService: MovieService,
     private val networkBoundResource: NetworkBoundResource): MovieRepository {
 
-        override suspend fun getMovies(): Flow<Result<MovieDataModel>> {
-        return networkBoundResource.downloadData { movieService.getMovieService() }
+        override suspend fun getMovies(page: Int): Flow<Result<MovieDataModel>> {
+        return networkBoundResource.downloadData { movieService.getMovieService(page = page) }
     }
 }

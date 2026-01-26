@@ -15,14 +15,16 @@ mockitoKotlin = "5.3.1"
 mockk = "1.13.11"
 retrofit = "2.11.0"
 coroutines = "1.8.1"
-hilt-navigation-compose = "1.2.0"
+hilt-navigation-compose = "1.3.0"
 hilt = "2.51.1"
 okhHttp = "4.12.0"
 gson = "2.11.0"
-navigation-compose = "2.7.7"
-ksp = "2.0.0-1.0.22"
+navigation-compose = "2.9.6"
+ksp = "2.0.0-1.0.21"
 truthVersion = "1.4.3"
 lifecycleRuntimeCompose = "2.10.0"
+#serialization  for type safe navigation
+kotlinx-serialization = "1.7.1"
 
 
 [libraries]
@@ -43,6 +45,7 @@ androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-man
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
 
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 # Coroutines
 coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -78,5 +81,4 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-
-[bundles]
+kotlinx-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

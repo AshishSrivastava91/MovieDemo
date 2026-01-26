@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class MovieUseCase @Inject constructor(private val repository: MovieRepository) {
-    suspend operator fun invoke(): Flow<Result<MovieDataModel>> {
-        return repository.getMovies()
+    suspend operator fun invoke(page: Int): Flow<Result<MovieDataModel>> {
+        return repository.getMovies(page)
     }
 }

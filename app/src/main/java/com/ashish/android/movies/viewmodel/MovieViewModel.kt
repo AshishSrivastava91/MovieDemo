@@ -20,26 +20,76 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MovieViewModel @Inject constructor(
-    val movieUseCase: MovieUseCase,
-    val dispatcherProvider: DispatcherProvider
+    private val movieUseCase: MovieUseCase,
+    private val dispatcherProvider: DispatcherProvider
 ) : ViewModel() {
 
     private val _movies = MutableStateFlow<Resource<MovieDataModel>>(Resource.Loading())
     val movies: StateFlow<Resource<MovieDataModel>> get() = _movies.asStateFlow()
 
+    private val _isPaginating = MutableStateFlow(false)
+    val isPaginating: StateFlow<Boolean> = _isPaginating.asStateFlow()
+
+    private var currentPage = 1
+    private var canLoadMore = true
+
+    init {
+        getMovies()
+    }
+
     fun getMovies() {
+        // This function is now only for the initial load.
         if (_movies.value is Resource.Success) return
-        _movies.value = Resource.Loading()
+
         viewModelScope.launch(dispatcherProvider.main) {
-            movieUseCase.invoke().flowOn(dispatcherProvider.io)
+            _movies.value = Resource.Loading()
+            movieUseCase.invoke(page = 1) // Assumes use case takes a page number.
+                .flowOn(dispatcherProvider.io)
                 .catch { _movies.value = Resource.Error(it.message.toString()) }
                 .collect { response ->
                     when (response) {
-                        is Result.Loading -> _movies.value = Resource.Loading()
+                        is Result.Success -> {
+                            canLoadMore = (response.data.page ?: 1) < (response.data.total_pages ?: 1)
+                            currentPage = 1
+                            _movies.value = Resource.Success(response.data)
+                        }
                         is Result.Error -> _movies.value = Resource.Error(response.message)
-                        is Result.Success -> _movies.value = Resource.Success(response.data)
+                        else -> {}
                     }
+                }
+        }
+    }
 
+    fun loadMoreMovies() {
+        if (_isPaginating.value || !canLoadMore) return
+
+        viewModelScope.launch(dispatcherProvider.main) {
+            _isPaginating.value = true
+            val nextPage = currentPage + 1
+
+            movieUseCase.invoke(page = nextPage)
+                .flowOn(dispatcherProvider.io)
+                .catch { _isPaginating.value = false }
+                .collect { response ->
+                    when (response) {
+                        is Result.Success -> {
+                            val currentData = (_movies.value as? Resource.Success)?.data
+                            canLoadMore = (response.data.page ?: 1) < (response.data.total_pages ?: 1)
+                            currentPage = nextPage
+
+                            val currentResults = currentData?.results.orEmpty()
+                            val newResults = response.data.results.orEmpty()
+                            val combinedList = currentResults + newResults
+
+                            // Update the state with the appended list.
+                            _movies.value = Resource.Success(
+                                response.data.copy(results = combinedList, page = nextPage)
+                            )
+                        }
+                        // Errors during pagination are ignored to not disrupt the user.
+                        else -> {}
+                    }
+                    _isPaginating.value = false
                 }
         }
     }
@@ -59,7 +109,6 @@ class MovieViewModel @Inject constructor(
 
             delay(1000) // Simulate network delay
 
-            // Now, update the item with the new name and reset the loading state
             _movies.update { currentState ->
                 if (currentState is Resource.Success && currentState.data != null) {
                     val updatedResults = currentState.data!!.results?.map {
@@ -74,7 +123,6 @@ class MovieViewModel @Inject constructor(
                     }
                     Resource.Success(currentState.data!!.copy(results = updatedResults))
                 } else {
-                    // If not in a success state or data is null, return the state unchanged.
                     currentState
                 }
             }

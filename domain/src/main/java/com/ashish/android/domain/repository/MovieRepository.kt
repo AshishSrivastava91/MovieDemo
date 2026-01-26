@@ -5,5 +5,5 @@ import com.ashish.domain.utils.Result
 import kotlinx.coroutines.flow.Flow
 
 interface MovieRepository {
-    suspend fun getMovies(): Flow<Result<MovieDataModel>>
+    suspend fun getMovies(page: Int): Flow<Result<MovieDataModel>>
 }
