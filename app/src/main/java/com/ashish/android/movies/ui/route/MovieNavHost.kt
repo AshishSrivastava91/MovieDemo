@@ -5,7 +5,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.ashish.android.domain.entity.MovieDataModel
 import com.ashish.android.movies.ui.ListScreen
 import com.ashish.android.movies.ui.MovieDetailScreen
 
@@ -15,7 +14,7 @@ fun MovieNavHost(){
     NavHost(navController, startDestination = Screen.MovieListScreen){
         composable<Screen.MovieListScreen>{
             ListScreen(onMovieClick = { movieId ->
-                navController.navigate(MovieDataModel(movieId))
+                navController.navigate(Screen.MovieDetail(movieId))
             })
         }
         composable<Screen.MovieDetail> { backStackEntry ->

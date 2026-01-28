@@ -3,9 +3,10 @@ package com.ashish.android.movies.ui.route
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed interface Screen {
+sealed class Screen {
     @Serializable
-    data object MovieListScreen : Screen
+    data object MovieListScreen : Screen()
+
     @Serializable
-    data class MovieDetail(val movieId: Int) : Screen
+    data class MovieDetail(val movieId: Int) : Screen()
 }
